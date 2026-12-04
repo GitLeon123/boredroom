@@ -1,8 +1,8 @@
-# Boredroom
+# Boredroom 2.0
 
-**Nine calm, local-first office apps written in native Rust for the browser and desktop.**
+**Nine calm, local-first office apps in pure TypeScript, React 19, and Vite.**
 
-Boredroom compiles entirely to WebAssembly (Leptos CSR) with zero external backend required — your documents, spreadsheets, decks, mail, calendar, notes, forms, files, and PDFs stay local in your browser or run offline from a single self-contained native Rust desktop executable.
+Boredroom runs 100% locally in your browser as an installable offline-first PWA — zero accounts, zero cloud spinners, and zero backend required. Your documents, spreadsheets, decks, mail, calendar, notes, forms, files, and PDFs stay on your machine inside normalized IndexedDB storage with multi-tab sync and one-click ZIP backups.
 
 ---
 
@@ -15,100 +15,73 @@ Boredroom compiles entirely to WebAssembly (Leptos CSR) with zero external backe
 | **Slideways** | Presentations | `Alt+3` | Turn three bullet points into a 45-minute epic. |
 | **ReplyAll** | Email | `Alt+4` | One accidental click away from an HR meeting. |
 | **Overbook** | Calendar | `Alt+5` | Why attend one meeting at 2 PM when you can attend three? |
-| **Napkin** | Notes | `Alt+6` | Where half-baked genius survives past lunch. |
+| **Napkin** | Notes & Graph | `Alt+6` | Where half-baked genius survives past lunch. |
 | **RedTape** | Forms | `Alt+7` | Mandatory questionnaires, now with soothing rounded corners. |
 | **Hoard** | File Storage | `Alt+8` | Save everything. Delete nothing. We won't judge. |
-| **Squint** | PDF Viewer | `Alt+9` | Pinch, zoom, and pretend you read page 47. |
+| **Squint** | PDF Studio | `Alt+9` | Pinch, zoom, and pretend you read page 47. |
 
-Press `Ctrl+K` / `Cmd+K` anywhere to open the Command Palette, or click the `3×3` app launcher to switch apps.
-
----
-
-## Desktop Downloads (Windows & Linux)
-
-Boredroom ships as a single self-contained native Rust binary (`boredroom-desktop`) with all gzip-compressed WebAssembly and font assets embedded inside. It serves Boredroom locally on `http://127.0.0.1:17365` (preserving offline storage across launches) and opens in a clean standalone app window.
-
-- **Windows (x64):** [Download `boredroom-windows-x64.zip`](https://github.com/GitLeon123/boredroom/releases/latest/download/boredroom-windows-x64.zip) — unzip and double-click `boredroom.exe` (no console window).
-- **Linux (x64):** [Download `boredroom-linux-x64.tar.gz`](https://github.com/GitLeon123/boredroom/releases/latest/download/boredroom-linux-x64.tar.gz) — extract (`tar -xzf boredroom-linux-x64.tar.gz`) and run `./boredroom`.
-- **All Releases:** [GitHub Releases](https://github.com/GitLeon123/boredroom/releases)
-
-Desktop CLI flags:
-- `--port <N>` — listen on a custom localhost port (default `17365`)
-- `--no-browser` — start the local server without opening an app window
+Press `Ctrl+K` / `Cmd+K` anywhere to open the Command Palette, `Ctrl+Shift+L` to toggle Light/Dark mode, `Ctrl+Shift+B` for Panic Mode, or click the `3×3` app launcher to switch apps.
 
 ---
 
-## 1-Click Cloudflare Workers Deployment (Git Integration)
+## Offline PWA & Desktop Experience
 
-This repository is preconfigured for **Cloudflare Workers Static Assets** via [`wrangler.jsonc`](wrangler.jsonc), [`package.json`](package.json), and [`scripts/cf-build.sh`](scripts/cf-build.sh).
+1. **Install as Offline PWA (macOS, Windows, Linux, ChromeOS):** Click **Install App** on the Launchpad (or use your browser's Install icon). Every asset, local font, and PDF worker is precached by the Service Worker for instant offline launch.
+2. **Local Node.js Desktop Launcher:**
+   ```bash
+   npm run build
+   npm run desktop
+   ```
+   Starts a local server on `http://127.0.0.1:17365` (preserving your IndexedDB origin across restarts) and launches a clean standalone browser window.
+   - `--port <N>` — listen on a custom localhost port (default `17365`)
+   - `--no-browser` — start the local server without opening an app window
+3. **Standalone Desktop Executables (Node SEA):**
+   - **Windows (x64):** [Download `boredroom-windows-x64.zip`](https://github.com/GitLeon123/boredroom/releases/latest/download/boredroom-windows-x64.zip)
+   - **Linux (x64):** [Download `boredroom-linux-x64.tar.gz`](https://github.com/GitLeon123/boredroom/releases/latest/download/boredroom-linux-x64.tar.gz)
+   - Build locally with `npm run build && npm run desktop:sea`.
 
-### Deploy directly from GitHub in Cloudflare Dashboard
-1. Open **Cloudflare Dashboard → Workers & Pages → Create → Workers → Continue with Git**.
-2. Select **`GitLeon123/boredroom`**.
-3. Configure build settings:
-   - **Build command:** `npm run build`
-   - **Deploy command:** `npx wrangler deploy`
-4. Click **Save and Deploy**.
+---
 
-`scripts/cf-build.sh` automatically installs `rustup`, the `wasm32-unknown-unknown` target, and prebuilt `trunk` when missing, builds an aggressively size-optimized release bundle (`opt-level = "z"`, LTO, `strip = true`, `wasm-opt -Oz`), and asserts that every static asset in `dist/` is strictly under Cloudflare Workers' 25 MiB limit.
+## 1-Click Cloudflare Workers Deployment
 
-### Deploy from CLI or GitHub Actions
-- **Local CLI:**
-  ```bash
-  npm run build
-  npx wrangler deploy
-  ```
-- **GitHub Actions:** Add `CLOUDFLARE_API_TOKEN` (and optionally `CLOUDFLARE_ACCOUNT_ID`) in **Settings → Secrets and variables → Actions** to enable automatic deploys on push to `main` via [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml).
+This repository is preconfigured for **Cloudflare Workers Static Assets** via [`wrangler.jsonc`](wrangler.jsonc) and [`scripts/verify-dist.mjs`](scripts/verify-dist.mjs):
+
+- **Build command:** `npm run build`
+- **Deploy command:** `npx wrangler deploy`
+
+`scripts/verify-dist.mjs` automatically verifies that every static asset in `dist/` is strictly under Cloudflare Workers' 25 MiB limit.
 
 ---
 
 ## Local Development
 
 ### Prerequisites
-- Rust toolchain (`stable`) with `wasm32-unknown-unknown`:
-  ```bash
-  rustup target add wasm32-unknown-unknown
-  ```
-- [Trunk](https://trunkrs.dev/) (`cargo install --locked trunk` or prebuilt binary)
+- Node.js `>= 22` (Node 24 recommended) and npm
 
-### Run locally
+### Commands
 ```bash
-trunk serve
-```
-Open `http://127.0.0.1:8080`.
-
-### Build optimized WebAssembly bundle
-```bash
-bash scripts/cf-build.sh
-# or directly:
-trunk build --release
-```
-
-### Build native desktop executable locally
-```bash
-trunk build --release
-cargo build --release --manifest-path crates/boredroom-desktop/Cargo.toml
-./crates/boredroom-desktop/target/release/boredroom
-```
-
-### Run tests
-```bash
-cargo test --workspace
-cargo test --manifest-path crates/boredroom-desktop/Cargo.toml
+npm install         # Install dependencies
+npm run dev         # Start Vite dev server at http://127.0.0.1:5173
+npm run typecheck   # Strict TypeScript check
+npm test            # Run Vitest unit test suite
+npm run build       # Production Vite + PWA build + dist verification
+npm run preview     # Preview production bundle at http://127.0.0.1:4173
+npm run test:e2e    # Run Playwright browser E2E suite
 ```
 
 ---
 
 ## Project Structure
 
-- `crates/boredroom-core` — shared domain models, routes, settings, commands, and humor engine
-- `crates/boredroom-storage` — local IndexedDB / storage abstraction
-- `crates/boredroom-formulas` & `crates/boredroom-macros` — spreadsheet formula & macro engines
-- `crates/boredroom-pdf` — native Rust PDF rendering / generation helpers
-- `crates/boredroom-{typo,cellmate,slideways,replyall,overbook,napkin,redtape,hoard,squint}` — the 9 apps
-- `crates/boredroom-web` — Leptos CSR web shell, launchpad, command palette, and desktop download UI
-- `crates/boredroom-desktop` — self-contained native Windows & Linux desktop launcher
-- `trailer/` — promo trailer script, storyboard, and rendered video ([`trailer/boredroom_trailer.mp4`](trailer/boredroom_trailer.mp4))
+- `src/core/` — shared domain models, routing, settings, humor engine, command palette, and typed cross-app `IntentBus`
+- `src/storage/` — normalized IndexedDB (`boredroom_v2`), `DriveService`, `BroadcastChannel` sync, `JSZip` backup/restore, opt-in demo seeds, and React workspace hooks
+- `src/engines/` — strict TypeScript engines for formulas (105+ functions + incremental DAG), sandboxed JS macros & inbox rules, `pdfjs-dist` + `pdf-lib` PDF studio/generators, and pure-TS OOXML (`xlsx`, `docx`, `csv`, `eml`, `ics`)
+- `src/styles/` — Apple + Notion design tokens (Light & Dark, 5 accents, Calm/Compact density, local bundled Inter/Source Serif 4/JetBrains Mono fonts)
+- `src/components/` — shared UI primitives (`AppHeader`, `AppIcon`, `Modal`, `Popover`, `HoardFilePickerModal`, `VersionHistoryDrawer`)
+- `src/shell/` — Launchpad Home, 3×3 App Switcher, Command Palette, Settings, Automation Studio, Quick Capture, Panic Mode, Confetti
+- `src/apps/{typo,cellmate,slideways,replyall,overbook,napkin,redtape,hoard,squint}/` — the 9 independent full-viewport apps
+- `desktop/` — zero-dependency local Node desktop launcher and Node SEA packager
+- `trailer/` — promo trailer media assets ([`trailer/boredroom_trailer.mp4`](trailer/boredroom_trailer.mp4))
 
 ## License
 

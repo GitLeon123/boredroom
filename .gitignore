@@ -1,17 +1,15 @@
-# Rust / Cargo build outputs
-target/
-crates/boredroom-desktop/target/
-**/*.rs.bk
-*.pdb
-
-# Trunk / WebAssembly build outputs
-dist/
-.trunk/
-.trunk-lock
-
-# Cloudflare Wrangler & Node
-.wrangler/
+# Dependencies & build outputs
 node_modules/
+dist/
+.wrangler/
+
+# Testing & reports
+playwright-report/
+test-results/
+coverage/
+
+# Desktop SEA build artifacts
+desktop/build/
 
 # Trailer Python virtual env & scratch files
 trailer/.venv/
@@ -20,6 +18,8 @@ trailer/out/
 trailer/__pycache__/
 *.pyc
 
-# OS metadata
+# Editor & OS metadata
+.vscode/
+.idea/
 *.DS_Store
 Thumbs.db

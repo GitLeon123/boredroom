@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to create or update (e.g. v1.0.0)'
+        description: 'Release tag to create or update (e.g. v2.0.0)'
         required: false
-        default: 'v1.0.0'
+        default: 'v2.0.0'
         type: string
 
 permissions:
@@ -17,22 +17,28 @@ permissions:
 
 jobs:
   build-web:
-    name: Build WebAssembly Bundle
+    name: Build Pure TypeScript Web Bundle
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Rust toolchain (wasm32)
-        uses: dtolnay/rust-toolchain@stable
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
         with:
-          targets: wasm32-unknown-unknown
+          node-version: '24'
+          cache: 'npm'
 
-      - name: Cache Cargo dependencies
-        uses: Swatinem/rust-cache@v2
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Build optimized dist/ bundle
-        run: bash scripts/cf-build.sh
+      - name: Typecheck & Test
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Build & verify dist/ bundle
+        run: npm run build
 
       - name: Upload dist/ artifact
         uses: actions/upload-artifact@v4
@@ -43,7 +49,7 @@ jobs:
           retention-days: 1
 
   build-desktop:
-    name: Build Desktop (${{ matrix.platform }})
+    name: Build Standalone Desktop (${{ matrix.platform }})
     needs: build-web
     runs-on: ${{ matrix.os }}
     strategy:
@@ -62,25 +68,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Download dist/ artifact
         uses: actions/download-artifact@v4
         with:
           name: boredroom-dist
           path: dist
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache desktop Cargo dependencies
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: crates/boredroom-desktop
-
-      - name: Run boredroom-desktop tests
-        run: cargo test --manifest-path crates/boredroom-desktop/Cargo.toml
-
-      - name: Build release binary
-        run: cargo build --release --manifest-path crates/boredroom-desktop/Cargo.toml
+      - name: Package Node SEA binary
+        run: npm run desktop:sea
 
       - name: Package Linux x64 archive
         if: matrix.platform == 'linux'
@@ -88,12 +92,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p pkg
-          cp crates/boredroom-desktop/target/release/boredroom pkg/boredroom
+          cp desktop/build/boredroom pkg/boredroom
           chmod +x pkg/boredroom
 
           cat <<'EOF' > pkg/README.txt
-          Boredroom Desktop (Linux x64)
-          =============================
+          Boredroom Desktop 2.0 (Linux x64)
+          =================================
 
           Run:
             ./boredroom
@@ -108,7 +112,6 @@ jobs:
             --help          Show usage help
           EOF
 
-          # Smoke-test the packaged executable before archiving.
           ./pkg/boredroom --no-browser --port 17399 &
           SERVER_PID=$!
           trap 'kill "${SERVER_PID}" 2>/dev/null || true' EXIT
@@ -133,25 +136,23 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path pkg | Out-Null
-          Copy-Item crates\boredroom-desktop\target\release\boredroom.exe pkg\boredroom.exe
+          Copy-Item desktop\build\boredroom.exe pkg\boredroom.exe
 
           @"
-          Boredroom Desktop (Windows x64)
-          ===============================
+          Boredroom Desktop 2.0 (Windows x64)
+          ===================================
 
           Run:
             Double-click boredroom.exe
 
           Boredroom starts a local offline server on http://127.0.0.1:17365 and opens
-          a standalone app window with no console window. Your files stay 100% local
-          on your machine.
+          a standalone app window. Your files stay 100% local on your machine.
 
           Command-line options:
             --port <N>      Use a custom localhost port (default: 17365)
             --no-browser    Start the local server without opening a window
           "@ | Set-Content -Encoding UTF8 pkg\README.txt
 
-          # Smoke-test the packaged executable before archiving.
           $proc = Start-Process -FilePath ".\pkg\boredroom.exe" -ArgumentList "--no-browser", "--port", "17399" -PassThru
           try {
             $ping = ""
@@ -201,7 +202,7 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             echo "tag=${GITHUB_REF_NAME}" >> "${GITHUB_OUTPUT}"
           else
-            echo "tag=${{ inputs.tag || 'v1.0.0' }}" >> "${GITHUB_OUTPUT}"
+            echo "tag=${{ inputs.tag || 'v2.0.0' }}" >> "${GITHUB_OUTPUT}"
           fi
 
       - name: Download desktop packages

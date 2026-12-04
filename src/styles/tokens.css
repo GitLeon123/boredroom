@@ -1,0 +1,357 @@
+/* ==========================================================================
+   Boredroom 2.0 — Design Tokens & Local Typography (Apple + Notion Craft)
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/assets/fonts/Inter-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/assets/fonts/Inter-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/assets/fonts/Inter-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/assets/fonts/Inter-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/assets/fonts/Inter-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/assets/fonts/Inter-BoldItalic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/assets/fonts/SourceSerif4-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/assets/fonts/SourceSerif4-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/assets/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/assets/fonts/JetBrainsMono-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  --font-serif: 'Source Serif 4', 'New York', Georgia, serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  /* Surfaces */
+  --bg-app: #FFFFFF;
+  --bg-canvas: #F5F5F7;
+  --bg-sidebar: #F7F7F5;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #F6F6F4;
+  --bg-hover: rgba(55, 53, 47, 0.055);
+  --bg-active: rgba(55, 53, 47, 0.095);
+  --bg-glass: rgba(255, 255, 255, 0.84);
+  --bg-backdrop: rgba(15, 15, 18, 0.28);
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(55, 53, 47, 0.09);
+  --border-strong: rgba(55, 53, 47, 0.17);
+  --highlight-inner: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  /* Ink */
+  --text-primary: #1D1D1F;
+  --text-secondary: #5C5B57;
+  --text-muted: #8A8985;
+  --text-faint: #B0AFA9;
+
+  /* Semantic Status */
+  --success: #1D9A6C;
+  --success-soft: rgba(29, 154, 108, 0.11);
+  --warning: #C97A00;
+  --warning-soft: rgba(201, 122, 0, 0.11);
+  --danger: #D93025;
+  --danger-soft: rgba(217, 48, 37, 0.10);
+
+  /* Toast surface (inverted crisp pill) */
+  --toast-bg: #1D1D1F;
+  --toast-fg: #F5F5F7;
+  --toast-muted: rgba(245, 245, 247, 0.68);
+  --toast-border: rgba(255, 255, 255, 0.12);
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.035);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.045), 0 0 0 1px var(--border-subtle);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.11), 0 0 0 1px var(--border-subtle);
+  --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.16), 0 0 0 1px var(--border-subtle);
+
+  /* Default Accent (Ocean) */
+  --accent: #0071E3;
+  --accent-hover: #0062C4;
+  --accent-soft: rgba(0, 113, 227, 0.11);
+  --accent-ring: rgba(0, 113, 227, 0.36);
+  --accent-on: #FFFFFF;
+
+  /* App Accents (Light) */
+  --app-typo: #0071E3;
+  --app-cellmate: #1D9A6C;
+  --app-slideways: #D97706;
+  --app-replyall: #4F46E5;
+  --app-overbook: #0284C7;
+  --app-napkin: #CA8A04;
+  --app-redtape: #BE185D;
+  --app-hoard: #52525B;
+  --app-squint: #DC2626;
+
+  /* Radii */
+  --radius-xs: 5px;
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 9999px;
+
+  /* Layout & Density (Calm default) */
+  --header-height: 48px;
+  --topbar-height: 48px;
+  --toolbar-height: 38px;
+  --space-unit: 16px;
+  --control-height: 32px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-fast: 120ms var(--ease-out);
+  --transition-med: 200ms var(--ease-out);
+
+  /* Z-index layers */
+  --z-header: 40;
+  --z-popover: 200;
+  --z-drawer: 300;
+  --z-modal: 400;
+  --z-palette: 500;
+  --z-toast: 700;
+  --z-confetti: 800;
+  --z-panic: 9999;
+}
+
+/* ==========================================================================
+   Dark Mode
+   ========================================================================== */
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-app: #161617;
+  --bg-canvas: #111112;
+  --bg-sidebar: #1B1B1D;
+  --bg-surface: #1F1F22;
+  --bg-surface-subtle: #26262A;
+  --bg-hover: rgba(255, 255, 255, 0.065);
+  --bg-active: rgba(255, 255, 255, 0.11);
+  --bg-glass: rgba(28, 28, 30, 0.84);
+  --bg-backdrop: rgba(0, 0, 0, 0.58);
+
+  --border-subtle: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --highlight-inner: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --text-primary: #EDEDEC;
+  --text-secondary: #A5A5A8;
+  --text-muted: #74747A;
+  --text-faint: #525258;
+
+  --success: #34D399;
+  --success-soft: rgba(52, 211, 153, 0.15);
+  --warning: #FBBF24;
+  --warning-soft: rgba(251, 191, 36, 0.15);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+
+  --toast-bg: #2C2C30;
+  --toast-fg: #F4F4F5;
+  --toast-muted: rgba(244, 244, 245, 0.66);
+  --toast-border: rgba(255, 255, 255, 0.14);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.34), 0 0 0 1px var(--border-subtle);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.46), 0 0 0 1px var(--border-subtle);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-subtle);
+
+  /* Dark Default Accent (Ocean) */
+  --accent: #3B8BF7;
+  --accent-hover: #5B9FFA;
+  --accent-soft: rgba(59, 139, 247, 0.17);
+  --accent-ring: rgba(91, 159, 250, 0.45);
+  --accent-on: #FFFFFF;
+
+  /* App Accents (Dark tuned) */
+  --app-typo: #3B8BF7;
+  --app-cellmate: #34D399;
+  --app-slideways: #F59E0B;
+  --app-replyall: #818CF8;
+  --app-overbook: #38BDF8;
+  --app-napkin: #FACC15;
+  --app-redtape: #F472B6;
+  --app-hoard: #A1A1AA;
+  --app-squint: #F87171;
+}
+
+/* ==========================================================================
+   All 5 Accent Palettes (Light + Dark Tuned)
+   ========================================================================== */
+
+[data-accent='ocean'] {
+  --accent: #0071E3;
+  --accent-hover: #0062C4;
+  --accent-soft: rgba(0, 113, 227, 0.11);
+  --accent-ring: rgba(0, 113, 227, 0.36);
+  --accent-on: #FFFFFF;
+}
+[data-theme='dark'][data-accent='ocean'] {
+  --accent: #3B8BF7;
+  --accent-hover: #5B9FFA;
+  --accent-soft: rgba(59, 139, 247, 0.17);
+  --accent-ring: rgba(91, 159, 250, 0.45);
+  --accent-on: #FFFFFF;
+}
+
+[data-accent='slate'] {
+  --accent: #52525B;
+  --accent-hover: #3F3F46;
+  --accent-soft: rgba(82, 82, 91, 0.11);
+  --accent-ring: rgba(82, 82, 91, 0.34);
+  --accent-on: #FFFFFF;
+}
+[data-theme='dark'][data-accent='slate'] {
+  --accent: #A1A1AA;
+  --accent-hover: #D4D4D8;
+  --accent-soft: rgba(161, 161, 170, 0.16);
+  --accent-ring: rgba(212, 212, 216, 0.42);
+  --accent-on: #141414;
+}
+
+[data-accent='sage'] {
+  --accent: #1D9A6C;
+  --accent-hover: #17805A;
+  --accent-soft: rgba(29, 154, 108, 0.11);
+  --accent-ring: rgba(29, 154, 108, 0.36);
+  --accent-on: #FFFFFF;
+}
+[data-theme='dark'][data-accent='sage'] {
+  --accent: #34D399;
+  --accent-hover: #5EEAD4;
+  --accent-soft: rgba(52, 211, 153, 0.16);
+  --accent-ring: rgba(52, 211, 153, 0.45);
+  --accent-on: #0B241A;
+}
+
+[data-accent='amber'] {
+  --accent: #C97A00;
+  --accent-hover: #AD6800;
+  --accent-soft: rgba(201, 122, 0, 0.12);
+  --accent-ring: rgba(201, 122, 0, 0.36);
+  --accent-on: #FFFFFF;
+}
+[data-theme='dark'][data-accent='amber'] {
+  --accent: #F59E0B;
+  --accent-hover: #FBBF24;
+  --accent-soft: rgba(245, 158, 11, 0.17);
+  --accent-ring: rgba(251, 191, 36, 0.44);
+  --accent-on: #1E1302;
+}
+
+[data-accent='rose'] {
+  --accent: #D93025;
+  --accent-hover: #B9261C;
+  --accent-soft: rgba(217, 48, 37, 0.11);
+  --accent-ring: rgba(217, 48, 37, 0.36);
+  --accent-on: #FFFFFF;
+}
+[data-theme='dark'][data-accent='rose'] {
+  --accent: #FB7185;
+  --accent-hover: #FDA4AF;
+  --accent-soft: rgba(251, 113, 133, 0.17);
+  --accent-ring: rgba(253, 164, 175, 0.44);
+  --accent-on: #24090E;
+}
+
+/* ==========================================================================
+   Density Modes
+   ========================================================================== */
+
+[data-density='compact'] {
+  --header-height: 44px;
+  --topbar-height: 44px;
+  --toolbar-height: 34px;
+  --space-unit: 12px;
+  --control-height: 28px;
+}
+
+/* ==========================================================================
+   Reduced Motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms linear;
+    --transition-med: 0ms linear;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

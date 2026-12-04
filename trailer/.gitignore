@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+tmp/
+out/
+*.mp4
+!boredroom_trailer.mp4
+*.wav
+*.mp3
+*.webm

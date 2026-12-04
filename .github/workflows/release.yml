@@ -1,0 +1,231 @@
+name: Release Desktop Binaries
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create or update (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-web:
+    name: Build WebAssembly Bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain (wasm32)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build optimized dist/ bundle
+        run: bash scripts/cf-build.sh
+
+      - name: Upload dist/ artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: boredroom-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  build-desktop:
+    name: Build Desktop (${{ matrix.platform }})
+    needs: build-web
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+            artifact_name: desktop-linux-x64
+            archive_file: boredroom-linux-x64.tar.gz
+          - os: windows-latest
+            platform: windows
+            artifact_name: desktop-windows-x64
+            archive_file: boredroom-windows-x64.zip
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download dist/ artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: boredroom-dist
+          path: dist
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache desktop Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/boredroom-desktop
+
+      - name: Run boredroom-desktop tests
+        run: cargo test --manifest-path crates/boredroom-desktop/Cargo.toml
+
+      - name: Build release binary
+        run: cargo build --release --manifest-path crates/boredroom-desktop/Cargo.toml
+
+      - name: Package Linux x64 archive
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p pkg
+          cp crates/boredroom-desktop/target/release/boredroom pkg/boredroom
+          chmod +x pkg/boredroom
+
+          cat <<'EOF' > pkg/README.txt
+          Boredroom Desktop (Linux x64)
+          =============================
+
+          Run:
+            ./boredroom
+
+          Boredroom starts a local offline server on http://127.0.0.1:17365 and opens
+          a standalone app window. Your files stay 100% local in browser storage on
+          your machine.
+
+          Options:
+            --port <N>      Use a custom localhost port (default: 17365)
+            --no-browser    Start the local server without opening a window
+            --help          Show usage help
+          EOF
+
+          # Smoke-test the packaged executable before archiving.
+          ./pkg/boredroom --no-browser --port 17399 &
+          SERVER_PID=$!
+          trap 'kill "${SERVER_PID}" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 15); do
+            if [ "$(curl -fsS http://127.0.0.1:17399/__boredroom_ping 2>/dev/null || true)" = "boredroom-desktop" ]; then
+              break
+            fi
+            sleep 0.5
+          done
+          test "$(curl -fsS http://127.0.0.1:17399/__boredroom_ping)" = "boredroom-desktop"
+          curl -fsSI http://127.0.0.1:17399/ | grep -qi "text/html"
+          kill "${SERVER_PID}"
+          wait "${SERVER_PID}" 2>/dev/null || true
+          trap - EXIT
+
+          tar -czf boredroom-linux-x64.tar.gz -C pkg boredroom README.txt
+          ls -lh boredroom-linux-x64.tar.gz
+
+      - name: Package Windows x64 archive
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path pkg | Out-Null
+          Copy-Item crates\boredroom-desktop\target\release\boredroom.exe pkg\boredroom.exe
+
+          @"
+          Boredroom Desktop (Windows x64)
+          ===============================
+
+          Run:
+            Double-click boredroom.exe
+
+          Boredroom starts a local offline server on http://127.0.0.1:17365 and opens
+          a standalone app window with no console window. Your files stay 100% local
+          on your machine.
+
+          Command-line options:
+            --port <N>      Use a custom localhost port (default: 17365)
+            --no-browser    Start the local server without opening a window
+          "@ | Set-Content -Encoding UTF8 pkg\README.txt
+
+          # Smoke-test the packaged executable before archiving.
+          $proc = Start-Process -FilePath ".\pkg\boredroom.exe" -ArgumentList "--no-browser", "--port", "17399" -PassThru
+          try {
+            $ping = ""
+            for ($i = 0; $i -lt 15; $i++) {
+              try {
+                $ping = ((Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:17399/__boredroom_ping").Content).Trim()
+                if ($ping -eq "boredroom-desktop") { break }
+              } catch {
+                Start-Sleep -Milliseconds 500
+              }
+            }
+            if ($ping -ne "boredroom-desktop") {
+              throw "Unexpected ping response: $ping"
+            }
+            $root = Invoke-WebRequest -UseBasicParsing -Method Head -Uri "http://127.0.0.1:17399/"
+            if ($root.StatusCode -ne 200) {
+              throw "Unexpected root status: $($root.StatusCode)"
+            }
+          } finally {
+            if (-not $proc.HasExited) {
+              Stop-Process -Id $proc.Id -Force
+            }
+          }
+
+          Compress-Archive -Path pkg\boredroom.exe, pkg\README.txt -DestinationPath boredroom-windows-x64.zip -Force
+          Get-Item boredroom-windows-x64.zip | Format-List Name, Length
+
+      - name: Upload desktop package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.archive_file }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Determine release tag
+        id: tag
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "${GITHUB_OUTPUT}"
+          else
+            echo "tag=${{ inputs.tag || 'v1.0.0' }}" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Download desktop packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Generate SHA-256 checksums
+        shell: bash
+        run: |
+          cd release-assets
+          ls -lh
+          sha256sum boredroom-linux-x64.tar.gz boredroom-windows-x64.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: Boredroom ${{ steps.tag.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            release-assets/boredroom-linux-x64.tar.gz
+            release-assets/boredroom-windows-x64.zip
+            release-assets/SHA256SUMS.txt

@@ -1,0 +1,30 @@
+[package]
+name = "boredroom-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+leptos.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+js-sys.workspace = true
+web-sys.workspace = true
+console_error_panic_hook.workspace = true
+gloo-timers.workspace = true
+chrono.workspace = true
+serde_json.workspace = true
+
+boredroom-core.workspace = true
+boredroom-storage.workspace = true
+boredroom-macros.workspace = true
+boredroom-pdf.workspace = true
+boredroom-typo.workspace = true
+boredroom-cellmate.workspace = true
+boredroom-slideways.workspace = true
+boredroom-replyall.workspace = true
+boredroom-overbook.workspace = true
+boredroom-napkin.workspace = true
+boredroom-redtape.workspace = true
+boredroom-hoard.workspace = true
+boredroom-squint.workspace = true

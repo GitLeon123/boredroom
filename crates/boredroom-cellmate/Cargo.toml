@@ -1,0 +1,17 @@
+[package]
+name = "boredroom-cellmate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+leptos.workspace = true
+boredroom-core.workspace = true
+boredroom-storage.workspace = true
+boredroom-formulas.workspace = true
+boredroom-macros.workspace = true
+boredroom-pdf.workspace = true
+serde.workspace = true
+js-sys.workspace = true
+wasm-bindgen.workspace = true
+web-sys.workspace = true

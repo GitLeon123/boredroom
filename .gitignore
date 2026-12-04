@@ -1,0 +1,25 @@
+# Rust / Cargo build outputs
+target/
+crates/boredroom-desktop/target/
+**/*.rs.bk
+*.pdb
+
+# Trunk / WebAssembly build outputs
+dist/
+.trunk/
+.trunk-lock
+
+# Cloudflare Wrangler & Node
+.wrangler/
+node_modules/
+
+# Trailer Python virtual env & scratch files
+trailer/.venv/
+trailer/tmp/
+trailer/out/
+trailer/__pycache__/
+*.pyc
+
+# OS metadata
+*.DS_Store
+Thumbs.db

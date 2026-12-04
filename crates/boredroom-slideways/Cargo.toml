@@ -1,0 +1,20 @@
+[package]
+name = "boredroom-slideways"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+leptos.workspace = true
+boredroom-core.workspace = true
+boredroom-storage.workspace = true
+boredroom-pdf.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+base64.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+js-sys.workspace = true
+web-sys = { workspace = true, features = ["PointerEvent", "DomRect"] }

@@ -1,0 +1,12 @@
+{
+  "name": "boredroom",
+  "private": true,
+  "scripts": {
+    "build": "bash scripts/cf-build.sh",
+    "deploy": "npx wrangler deploy",
+    "dev": "trunk serve"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

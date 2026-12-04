@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="ocean" data-density="calm">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Boredroom</title>
+    <meta name="description" content="Boredroom — Calm, local-first productivity apps built with Rust and WebAssembly." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D1D1F'/%3E%3Crect x='7' y='7' width='7' height='7' rx='2' fill='%23FFFFFF'/%3E%3Crect x='18' y='7' width='7' height='7' rx='2' fill='%23FFFFFF' fill-opacity='0.55'/%3E%3Crect x='7' y='18' width='7' height='7' rx='2' fill='%23FFFFFF' fill-opacity='0.55'/%3E%3Crect x='18' y='18' width='7' height='7' rx='2' fill='%230071E3'/%3E%3C/svg%3E" />
+    <link rel="preload" href="/assets/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/Inter-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/Inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
+    <link data-trunk rel="copy-dir" href="assets" />
+    <link data-trunk rel="css" href="styles/boredroom.css" />
+    <link data-trunk rel="rust" href="crates/boredroom-web/Cargo.toml" data-wasm-opt="z" data-wasm-opt-params="--enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int --enable-sign-ext --enable-multivalue --enable-reference-types" />
+</head>
+<body>
+    <noscript>Boredroom runs locally in WebAssembly and requires JavaScript enabled.</noscript>
+</body>
+</html>

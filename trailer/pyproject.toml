@@ -1,0 +1,12 @@
+[project]
+name = "boredroom-trailer"
+version = "0.1.0"
+description = "Media production toolchain for the Boredroom 30-second blockbuster trailer"
+requires-python = ">=3.11"
+dependencies = [
+    "playwright",
+    "imageio-ffmpeg",
+    "edge-tts",
+    "numpy",
+    "pillow",
+]
